@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.1]
+
+### Security
+
+* when syncing a bucket to a local directory, skip objects whose key resolves outside of the local directory after relocations, for example `assets/site/../lib/config.mjs` with a relocation from `assets/site` to the local root, and emit a `Skipping file ... File references a parent directory.` warning like the AWS CLI does. Before this fix, anyone able to write such keys to the synced bucket could create or overwrite files anywhere the process can write (CWE-22, reported by NovAI). The same fix is released as 4.3.2
+
 ## [2.1.0]
 
 * support aws cli ``--size-only`` option through `sizeOnly` property
