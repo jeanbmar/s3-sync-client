@@ -1,10 +1,12 @@
 import { promises as fsp } from 'node:fs';
+import path from 'node:path';
 import { GetObjectCommandInput, S3Client } from '@aws-sdk/client-s3';
 import { AbortSignal } from '@aws-sdk/abort-controller';
 import { DEFAULT_MAX_CONCURRENT_TRANSFERS } from './constants';
 import { DownloadBucketObjectsCommand } from './DownloadBucketObjectsCommand';
 import { SyncObject } from '../fs/SyncObject';
 import { parsePrefix } from '../helpers/bucket';
+import { isInsideDirectory, toLocalPath } from '../helpers/path';
 import { Relocation, Filter, CommandInput } from './Command';
 import { TransferMonitor } from '../TransferMonitor';
 import { BucketObject } from '../fs/BucketObject';
@@ -90,7 +92,19 @@ export class SyncLocalWithBucketCommand {
       sourceObject.applyFilters(this.filters);
       sourceObject.applyRelocations(this.relocations);
     });
-    const diff = SyncObject.diff(sourceObjects, targetObjects, {
+    // Like the AWS CLI, skip objects that would be written outside of localDir.
+    const downloadableObjects = sourceObjects.filter((sourceObject) => {
+      const filePath = path.join(this.localDir, toLocalPath(sourceObject.id));
+      if (isInsideDirectory(filePath, this.localDir)) return true;
+      if (sourceObject.isIncluded) {
+        const uri = JSON.stringify(`s3://${bucket}/${sourceObject.key}`);
+        process.emitWarning(
+          `Skipping file ${uri}. File references a parent directory.`
+        );
+      }
+      return false;
+    });
+    const diff = SyncObject.diff(downloadableObjects, targetObjects, {
       sizeOnly: this.sizeOnly,
       deleteExcluded: this.deleteExcluded,
     });

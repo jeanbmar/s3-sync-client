@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.3.2]
+
+### Security
+
+* when syncing a bucket to a local directory, skip objects whose key resolves outside of the local directory, for example `assets/site/../lib/config.mjs` when syncing `s3://bucket/assets/site`, and emit a `Skipping file ... File references a parent directory.` warning like the AWS CLI does. Before this fix, anyone able to write keys under the synced prefix could create or overwrite files anywhere the process can write (CWE-22, reported by NovAI)
+* `DownloadBucketObjectCommand` now throws instead of writing outside of `localDir`
+* the same fix is released for older major versions as 3.0.4, 2.1.1 and 1.5.2
+
 ## [4.3.0]
 
 * implement follow symlinks and no follow symlinks options ([agouil](https://github.com/agouil))

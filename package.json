@@ -1,6 +1,6 @@
 {
   "name": "s3-sync-client",
-  "version": "4.3.1",
+  "version": "4.3.2",
   "description": "AWS CLI s3 sync for Node.js provides a modern client to perform S3 sync operations between file systems and S3 buckets in the spirit of the official AWS CLI command",
   "keywords": [
     "aws",
@@ -25,7 +25,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "watch": "tsc -w",
-    "test": "ts-node -T ./test/S3SyncClient.test.ts",
+    "test": "ts-node -T ./test/DownloadBucketObjectCommand.test.ts && ts-node -T ./test/S3SyncClient.test.ts",
     "docgen": "typedoc --plugin typedoc-plugin-markdown --out docs src/index.ts"
   },
   "repository": {
